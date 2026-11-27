@@ -41,6 +41,24 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Le plugin passkeys s'enregistre au démarrage web. Sans ce socle,
+    // PasskeyAuthenticator.init plante et l'application reste blanche.
+    window.PasskeyAuthenticator = window.PasskeyAuthenticator || {
+      init: function () {},
+      register: function () { return Promise.reject(new Error('passkeys off')); },
+      login: function () { return Promise.reject(new Error('passkeys off')); },
+      cancelCurrentAuthenticatorOperation: function () {},
+      isUserVerifyingPlatformAuthenticatorAvailable: function () { return Promise.resolve(false); },
+      isConditionalMediationAvailable: function () { return Promise.resolve(false); },
+      hasPasskeySupport: function () { return false; }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
